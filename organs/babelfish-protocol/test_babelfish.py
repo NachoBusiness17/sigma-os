@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ from babelfish import (
     extract_grow,
     extract_text_chunk,
     extract_ztxt_chunk,
+    main,
     mint_carrier,
     prove_multiproof,
     selftest,
@@ -70,3 +72,35 @@ def test_steiner_multiproof_and_repo_drift_detection(tmp_path: Path) -> None:
     corrupt_img.write_bytes(embed_ztxt_chunk(img_path.read_bytes(), GROW_CHUNK_KEYWORD, "X = 999\n"))
     with pytest.raises(ValueError, match="mismatch"):
         extract_grow(corrupt_img, tmp_path / "bad_grow.py")
+
+
+def test_cli_carrier_roundtrip(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    repo = tmp_path / "repo"
+    grow = repo / "boot" / "mag_grow.py"
+    grow.parent.mkdir(parents=True)
+    grow.write_bytes(b"X = 1\n")
+    image = str(tmp_path / "carrier.png")
+    output = tmp_path / "extracted.py"
+
+    assert main(["mint", "--repo", str(repo), "--out", image]) == 0
+    minted = json.loads(capsys.readouterr().out)
+    assert minted["status"] == "minted"
+    assert minted["source_files"] == 1
+
+    assert main(["decode", image]) == 0
+    decoded = json.loads(capsys.readouterr().out)
+    assert decoded["schema"] == "sigma_babelfish.v1"
+    assert decoded["merkle_root"] == minted["merkle_root"]
+
+    assert main(["extract-grow", image, "--out", str(output)]) == 0
+    extracted = json.loads(capsys.readouterr().out)
+    assert extracted["sha256"] == decoded["grow_sha256"]
+    assert output.read_bytes() == grow.read_bytes()
+
+    verify_args = ["verify", image, "--repo", str(repo), "--json"]
+    assert main(verify_args) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "pass"
+
+    grow.write_bytes(b"X = 2\n")
+    assert main(verify_args) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "fail"
