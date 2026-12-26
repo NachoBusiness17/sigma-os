@@ -32,13 +32,15 @@ lanes:
   L_gstd:
     name: gstd_network_pool
     backend: openai_compat
-    enabled: true
-    base_url: http://100.64.0.10:8080/v1     # example-node-1
-    fallback_url: http://100.64.0.11:8080/v1  # example-node-2
+    enabled: false   # opt-in: set GSTD_NODE_URL and flip true when a live node is reachable
+    base_url_env: GSTD_NODE_URL
+    default_base_url: http://127.0.0.1:8081/v1
+    fallback_url_env: GSTD_FALLBACK_URL
+    a2a_api_url: https://app.gstdtoken.xyz/api/v1
     model: auto
     privacy: network
     roles: [swarm_worker, background_scut, pool_inferrer]
-    note: "Decentralized compute pool backed by fleet mobile nodes (t90, pixel-11-pro)"
+    note: "Opt-in decentralized compute pool configured via env var or public A2A endpoint"
 
 local_models:
   # Home PC envelope (receipt: hardware_envelope below, 2026-08-06):

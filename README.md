@@ -65,6 +65,9 @@ python verify_seed.py
 | `organs/retention-bounded/` | Dry-run-first log compression/deletion sweeps (`log_smith.sh`, `scan_smith.sh`, `room_rotate.py`). |
 | `organs/thermal-decay-guard/` | Thermal/battery decay backoff guard for edge hardware. |
 
+**Tamper-evident Verkle memory (`organs/merkle-chained-memory/`):** `checkpoint.py mint` and `verkle_verify.py` build fail-closed Merkle/Verkle proofs over `knot_core.py` bound to `n_leaves`.
+Runtime chain state stays outside git under `var/biography/` so checkpoints verify without committing private logs.
+
 ### Operational & AOS/UCF Interop Organs (v2026.12 Unified MAG Seed)
 | Organ | Invariant Enforced |
 |---|---|

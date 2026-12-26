@@ -51,11 +51,11 @@ providers:
   # (watch/inbox/SIGMA_ROUTE1_VERDICT_20261030.md): the weighted-split thesis
   # was FALSIFIED on the matched clean window, so bob re-scoped by role.
   ollama-bob-2:
-    name: "Ollama ollama-bob-2 (Bob-2 100.72.138.62) - enrolled 2026-10-30 via fleet_enroll, proof: qwen2.5:3b-instruct 75.4s"
+    name: "Ollama ollama-bob-2 (Bob-2 enrolled lung) - enrolled 2026-10-30 via fleet_enroll, proof: qwen2.5:3b-instruct 75.4s"
     kind: openai_compat
-    # B2-107 locality: reachable where the FLEET code runs; the lung itself uses loopback.
-    base_url_env: null
-    base_url: http://100.72.138.62:11434/v1
+    # B2-107 locality: set OLLAMA_BOB_2_HOST where fleet code runs; default stays loopback.
+    base_url_env: OLLAMA_BOB_2_HOST
+    base_url: http://127.0.0.1:11435/v1
     api_key_env: null
     api_key_default: ollama
     models:

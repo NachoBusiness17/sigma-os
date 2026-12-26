@@ -71,7 +71,7 @@ def test_load_endpoint_map_real_file_has_both_lungs() -> None:
     real = Path(__file__).resolve().parents[2] / "fleet" / "providers.yaml"
     emap = rc.load_endpoint_map(real)
     assert emap.get("127.0.0.1:11434") == "ollama"
-    assert emap.get("100.72.138.62:11434") == "ollama-bob-2"
+    assert emap.get("127.0.0.1:11435") == "ollama-bob-2"
 
 
 # ------------------------------------------------------------- conversion
